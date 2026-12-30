@@ -67,3 +67,23 @@ Sans `directory`, le dossier est `Application Support/eloko`.
 Il ajoute le disque, la connectivité et le cycle de vie. Il ne calcule pas les flags en local et n’ouvre pas de flux SSE. Le snapshot de flags n’est pas écrit sur disque : seul l’identité et la file d’événements le sont. Au prochain `start`, les flags sont rechargés depuis la gateway.
 
 Le client Swift nu, sans ce plugin, reste utilisable sur macOS, tvOS et watchOS. Voir [sdk-swift-eloko](https://github.com/pmfix-ai/sdk-swift-flagfix).
+
+## Questionnaires in-app
+
+```swift
+let session = ElokoIOSSession(clientKey: "…", apiHost: "https://api.eloko.app", surveys: true, locale: "fr")
+DispatchQueue.global().async { try? session.start() }   // bloquant
+
+// SwiftUI, une fois à la racine :
+let surveyModel = ElokoSurveyModel(surveys: session.surveys!, locale: "fr")
+ContentView()
+    .elokoSurveys(surveyModel)
+
+// Sur chaque écran ciblé par les motifs « pages » de la diffusion :
+CheckoutView().elokoScreen("Checkout", surveys: session.surveys!)
+```
+
+- `ElokoSurveyView` : une question par étape, consentement à la fin si la campagne le demande, fr / en / ar (RTL). Compatible iOS 13.
+- Rendu maison (UIKit) : `session.surveys?.onSurvey { prompt in … }`, sans `ElokoSurveyModel`.
+- Les questionnaires sont rechargés à chaque retour au premier plan.
+- Nécessite la version du SDK Swift qui contient `ElokoSurveys`.

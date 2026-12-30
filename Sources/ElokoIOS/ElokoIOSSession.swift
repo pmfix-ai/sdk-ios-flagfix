@@ -56,6 +56,8 @@ public final class ElokoPathConnectivity: ElokoConnectivity {
 /// si le chemin réseau est disponible. En arrière-plan, `flush` est appelé tout de suite.
 public final class ElokoIOSSession {
     public let client: ElokoClient
+    /// Moteur des questionnaires in-app, si `surveys` est activé (mode headless via `onSurvey`).
+    public let surveys: ElokoSurveys?
     private var observers: [NSObjectProtocol] = []
     private var stopConnectivity: (() -> Void)?
 
@@ -63,7 +65,9 @@ public final class ElokoIOSSession {
         clientKey: String,
         apiHost: String,
         defaultFlags: [String: Any] = [:],
-        directory: URL? = nil
+        directory: URL? = nil,
+        surveys surveysEnabled: Bool = false,
+        locale: String? = nil
     ) {
         let folder = directory ?? ElokoIOSSession.defaultDirectory()
         let storage = ElokoFileStorage(directory: folder)
@@ -76,6 +80,8 @@ public final class ElokoIOSSession {
             storage: storage,
             connectivity: connectivity
         )
+        let surveys = surveysEnabled ? ElokoSurveys(client: client, platform: "IOS", locale: locale) : nil
+        self.surveys = surveys
         let center = NotificationCenter.default
         observers.append(center.addObserver(
             forName: UIApplication.didEnterBackgroundNotification,
@@ -89,16 +95,22 @@ public final class ElokoIOSSession {
             object: nil,
             queue: .main
         ) { [client] _ in
-            try? client.refreshFlags()
-            _ = try? client.flush()
+            DispatchQueue.global(qos: .utility).async {
+                try? client.refreshFlags()
+                _ = try? client.flush()
+                surveys?.refresh()
+            }
         })
         stopConnectivity = connectivity.observe { [client] online in
             client.setOnline(online)
         }
     }
 
+    /// Bloquant (réseau) : ne pas appeler sur le thread principal.
     public func start() throws {
         try client.start()
+        surveys?.start()
+        surveys?.refresh()
     }
 
     public func stop() {
@@ -106,6 +118,7 @@ public final class ElokoIOSSession {
         stopConnectivity = nil
         observers.forEach { NotificationCenter.default.removeObserver($0) }
         observers.removeAll()
+        surveys?.stop()
         _ = client.shutdown()
     }
 
