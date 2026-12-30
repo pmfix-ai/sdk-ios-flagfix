@@ -2,21 +2,21 @@
 import PackageDescription
 
 let package = Package(
-    name: "FlagFixIOS",
+    name: "ElokoIOS",
     platforms: [
         .iOS(.v13),
     ],
     products: [
-        .library(name: "FlagFixIOS", targets: ["FlagFixIOS"]),
+        .library(name: "ElokoIOS", targets: ["ElokoIOS"]),
     ],
     dependencies: [
         .package(url: "https://github.com/pmfix-ai/sdk-swift-flagfix.git", branch: "main"),
     ],
     targets: [
         .target(
-            name: "FlagFixIOS",
+            name: "ElokoIOS",
             dependencies: [
-                .product(name: "FlagFix", package: "FlagFix"),
+                .product(name: "Eloko", package: "Eloko"),
             ]
         ),
     ]
