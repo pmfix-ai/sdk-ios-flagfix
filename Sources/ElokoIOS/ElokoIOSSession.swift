@@ -1,12 +1,12 @@
-import FlagFix
+import Eloko
 import Foundation
 import Network
 import UIKit
 
 /// Connectivité iOS via `NWPathMonitor`.
-public final class FlagFixPathConnectivity: FlagFixConnectivity {
+public final class ElokoPathConnectivity: ElokoConnectivity {
     private let monitor = NWPathMonitor()
-    private let queue = DispatchQueue(label: "flagfix.ios.connectivity")
+    private let queue = DispatchQueue(label: "eloko.ios.connectivity")
     private let lock = NSLock()
     private var online = true
     private var listeners: [(Bool) -> Void] = []
@@ -54,8 +54,8 @@ public final class FlagFixPathConnectivity: FlagFixConnectivity {
 ///
 /// Au retour au premier plan, les flags sont rechargés et la file est envoyée
 /// si le chemin réseau est disponible. En arrière-plan, `flush` est appelé tout de suite.
-public final class FlagFixIOSSession {
-    public let client: FlagFixClient
+public final class ElokoIOSSession {
+    public let client: ElokoClient
     private var observers: [NSObjectProtocol] = []
     private var stopConnectivity: (() -> Void)?
 
@@ -65,10 +65,10 @@ public final class FlagFixIOSSession {
         defaultFlags: [String: Any] = [:],
         directory: URL? = nil
     ) {
-        let folder = directory ?? FlagFixIOSSession.defaultDirectory()
-        let storage = FlagFixFileStorage(directory: folder)
-        let connectivity = FlagFixPathConnectivity()
-        client = FlagFixClient(
+        let folder = directory ?? ElokoIOSSession.defaultDirectory()
+        let storage = ElokoFileStorage(directory: folder)
+        let connectivity = ElokoPathConnectivity()
+        client = ElokoClient(
             sdkKey: clientKey,
             apiHost: apiHost,
             mode: "client",
@@ -112,6 +112,6 @@ public final class FlagFixIOSSession {
     private static func defaultDirectory() -> URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? FileManager.default.temporaryDirectory
-        return base.appendingPathComponent("flagfix", isDirectory: true)
+        return base.appendingPathComponent("eloko", isDirectory: true)
     }
 }
